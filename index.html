@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management</title>
+    <style>
+        /* Base Styling */
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #fff5f7;
+            color: #5d4a4d;
+            padding: 40px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            color: #d88a9a;
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin-bottom: 30px;
+        }
+
+        /* Controls & Buttons */
+        .controls { 
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(216, 138, 154, 0.1);
+            margin-bottom: 30px;
+            text-align: center;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        button { 
+            background-color: #fce4ec;
+            color: #ad6271;
+            border: 1px solid #f8bbd0;
+            padding: 10px 20px; 
+            border-radius: 25px;
+            cursor: pointer; 
+            margin: 5px;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        button:hover { 
+            background-color: #f8bbd0;
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        input {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #f8bbd0;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .method-label { 
+            font-weight: bold; 
+            color: #d88a9a; 
+            background: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        /* Table Styling */
+        table { 
+            width: 100%; 
+            max-width: 800px;
+            border-collapse: separate; 
+            border-spacing: 0;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(216, 138, 154, 0.15);
+        }
+
+        th, td { 
+            padding: 16px; 
+            text-align: left; 
+            border-bottom: 1px solid #fce4ec;
+        }
+
+        th { 
+            background-color: #fce4ec; 
+            color: #ad6271;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: #fff9fa;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Product Inventory</h2>
+    
+    <div class="controls">
+        <button onclick="renderWithInnerHTML()">Reload with innerHTML</button>
+        <button onclick="renderWithDOM()">Reload with DOM Methods</button>
+        <button onclick="testPerformance()">Test Add Performance</button>
+        <button onclick="runSecurityTest()">Run Security Test</button>
+        <p>Current Method: <span id="currentMethod" class="method-label">None</span></p>
+        
+        <h3>Add New Product</h3>
+        <form id="addProductForm">
+            <input type="text" id="productName" placeholder="Product Name" required>
+            <input type="text" id="productPrice" placeholder="Price" required>
+            <input type="text" id="productCategory" placeholder="Category" required>
+            <button type="submit">Add Product</button>
+        </form>
+    </div>
+
+    <table id="productTable">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Price</th>
+                <th>Category</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody">
+            </tbody>
+    </table>
+    
+     <script>
+        const products = [
+            { name: "Mechanical Keyboard", price: "$120", category: "Electronics" },
+            { name: "Organic Green Tea", price: "$15", category: "Grocery" },
+            { name: "Yoga Mat", price: "$25", category: "Fitness" },
+            { name: "Leather Journal", price: "$30", category: "Stationery" },
+            { name: "Wireless Mouse", price: "$45", category: "Electronics" },
+            { name: "Bluetooth Speaker", price: "$80", category: "Electronics" },
+            { name: "Running Shoes", price: "$100", category: "Fitness" },
+            { name: "Coffee Maker", price: "$150", category: "Appliances" },
+            { name: "Notebook", price: "$5", category: "Stationery" },
+            { name: "Headphones", price: "$60", category: "Electronics" },
+            { name: "Dumbbells", price: "$50", category: "Fitness" },
+            { name: "Tea Infuser", price: "$10", category: "Grocery" },
+            { name: "Desk Lamp", price: "$40", category: "Furniture" },
+            { name: "Water Bottle", price: "$20", category: "Fitness" },
+            { name: "Pencils", price: "$3", category: "Stationery" },
+            { name: "Smartphone Case", price: "$25", category: "Electronics" },
+            { name: "Resistance Bands", price: "$15", category: "Fitness" },
+            { name: "Herbal Tea", price: "$12", category: "Grocery" },
+            { name: "Office Chair", price: "$200", category: "Furniture" },
+            { name: "Yoga Block", price: "$8", category: "Fitness" },
+            { name: "Pen Set", price: "$7", category: "Stationery" },
+            { name: "Tablet", price: "$300", category: "Electronics" },
+            { name: "Protein Powder", price: "$30", category: "Grocery" },
+            { name: "Floor Mat", price: "$35", category: "Fitness" },
+            { name: "Whiteboard", price: "$50", category: "Stationery" },
+            { name: "Laptop Stand", price: "$45", category: "Electronics" },
+            { name: "Kettlebell", price: "$70", category: "Fitness" },
+            { name: "Spice Rack", price: "$25", category: "Grocery" },
+            { name: "Bookshelf", price: "$150", category: "Furniture" },
+            { name: "Foam Roller", price: "$20", category: "Fitness" },
+            { name: "Highlighters", price: "$4", category: "Stationery" },
+            { name: "Power Bank", price: "$30", category: "Electronics" },
+            { name: "Smoothie Maker", price: "$60", category: "Appliances" },
+            { name: "Treadmill", price: "$500", category: "Fitness" },
+            { name: "Recipe Book", price: "$15", category: "Grocery" },
+            { name: "Filing Cabinet", price: "$100", category: "Furniture" },
+            { name: "Stretching Strap", price: "$12", category: "Fitness" },
+            { name: "Markers", price: "$6", category: "Stationery" },
+            { name: "VR Headset", price: "$400", category: "Electronics" },
+            { name: "Blender", price: "$80", category: "Appliances" },
+            { name: "Elliptical Machine", price: "$600", category: "Fitness" },
+            { name: "Cooking Oil", price: "$8", category: "Grocery" },
+            { name: "Computer Desk", price: "$180", category: "Furniture" },
+            { name: "Pilates Ball", price: "$18", category: "Fitness" },
+            { name: "Sticky Notes", price: "$2", category: "Stationery" },
+            { name: "Drone", price: "$250", category: "Electronics" },
+            { name: "Toaster", price: "$40", category: "Appliances" },
+            { name: "Rowing Machine", price: "$700", category: "Fitness" },
+            { name: "Honey", price: "$10", category: "Grocery" },
+            { name: "Wardrobe", price: "$300", category: "Furniture" },
+            { name: "Jump Rope", price: "$10", category: "Fitness" },
+            { name: "Erasers", price: "$1", category: "Stationery" },
+            { name: "Smartwatch", price: "$200", category: "Electronics" },
+            { name: "Microwave", price: "$100", category: "Appliances" },
+            { name: "Stationary Bike", price: "$400", category: "Fitness" },
+            { name: "Pasta", price: "$3", category: "Grocery" },
+            { name: "Dining Table", price: "$250", category: "Furniture" },
+            { name: "Resistance Tube", price: "$14", category: "Fitness" },
+            { name: "Ruler", price: "$2", category: "Stationery" },
+            { name: "Earbuds", price: "$50", category: "Electronics" },
+            { name: "Refrigerator", price: "$800", category: "Appliances" },
+            { name: "Weight Bench", price: "$150", category: "Fitness" },
+            { name: "Rice", price: "$5", category: "Grocery" },
+            { name: "Bookshelf", price: "$120", category: "Furniture" },
+            { name: "Medicine Ball", price: "$25", category: "Fitness" },
+            { name: "Glue Stick", price: "$3", category: "Stationery" },
+            { name: "Router", price: "$70", category: "Electronics" },
+            { name: "Dishwasher", price: "$600", category: "Appliances" },
+            { name: "Pull-up Bar", price: "$30", category: "Fitness" },
+            { name: "Flour", price: "$4", category: "Grocery" },
+            { name: "Cabinet", price: "$200", category: "Furniture" },
+            { name: "Balance Board", price: "$40", category: "Fitness" },
+            { name: "Tape", price: "$2", category: "Stationery" },
+            { name: "Monitor", price: "$150", category: "Electronics" },
+            { name: "Washing Machine", price: "$500", category: "Appliances" },
+            { name: "Stepper", price: "$80", category: "Fitness" },
+            { name: "Sugar", price: "$3", category: "Grocery" },
+            { name: "Sofa", price: "$400", category: "Furniture" },
+            { name: "Ab Wheel", price: "$15", category: "Fitness" },
+            { name: "Scissors", price: "$5", category: "Stationery" },
+            { name: "Keyboard", price: "$80", category: "Electronics" },
+            { name: "Oven", price: "$300", category: "Appliances" },
+            { name: "Hula Hoop", price: "$20", category: "Fitness" },
+            { name: "Salt", price: "$1", category: "Grocery" },
+            { name: "Bed", price: "$350", category: "Furniture" },
+            { name: "Push-up Handles", price: "$10", category: "Fitness" },
+            { name: "Paper Clips", price: "$1", category: "Stationery" },
+            { name: "Mouse", price: "$25", category: "Electronics" },
+            { name: "Vacuum Cleaner", price: "$150", category: "Appliances" },
+            { name: "Yoga Wheel", price: "$22", category: "Fitness" },
+            { name: "Pepper", price: "$2", category: "Grocery" },
+            { name: "Chair", price: "$80", category: "Furniture" },
+            { name: "Grip Trainer", price: "$8", category: "Fitness" },
+            { name: "Stapler", price: "$6", category: "Stationery" },
+            { name: "Webcam", price: "$40", category: "Electronics" },
+            { name: "Air Fryer", price: "$100", category: "Appliances" },
+            { name: "Foam Pad", price: "$12", category: "Fitness" },
+            { name: "Vanilla Extract", price: "$5", category: "Grocery" },
+            { name: "Lamp", price: "$30", category: "Furniture" },
+            { name: "Hand Weights", price: "$20", category: "Fitness" },
+            { name: "Binder", price: "$4", category: "Stationery" },
+            { name: "Hard Drive", price: "$60", category: "Electronics" },
+            { name: "Coffee Grinder", price: "$35", category: "Appliances" },
+            { name: "Massage Gun", price: "$100", category: "Fitness" },
+            { name: "Olive Oil", price: "$8", category: "Grocery" },
+            { name: "Shelf", price: "$50", category: "Furniture" },
+            { name: "Ankle Weights", price: "$15", category: "Fitness" },
+            { name: "Calculator", price: "$10", category: "Stationery" },
+            { name: "USB Cable", price: "$5", category: "Electronics" },
+            { name: "Slow Cooker", price: "$70", category: "Appliances" },
+            { name: "Exercise Mat", price: "$25", category: "Fitness" },
+            { name: "Cinnamon", price: "$3", category: "Grocery" },
+            { name: "Mirror", price: "$40", category: "Furniture" },
+            { name: "Wrist Wraps", price: "$12", category: "Fitness" },
+            { name: "Envelope", price: "$0.50", category: "Stationery" },
+            // Security test entries
+            { name: '<script>alert("Hacked!")<' + '/script>', price: "$0", category: "Security Test" },
+            { name: '<img src="x" onerror="alert(\'Hacked!\')">', price: "$0", category: "Security Test" }
+        ]; 
+            const tableBody = document.getElementById('tableBody');
+        const statusText = document.getElementById('currentMethod');
+        const addForm = document.getElementById('addProductForm');
+
+        window.onload = () => renderWithDOM();
+
+        addForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('productName').value;
+            const price = document.getElementById('productPrice').value;
+            const category = document.getElementById('productCategory').value;
+            products.push({ name, price, category });
+            addForm.reset();
+            reRender();
+        });
+
+        function deleteProduct(index) {
+            products.splice(index, 1);
+            reRender();
+        }
+
+        function reRender() {
+            if (statusText.textContent === 'innerHTML') {
+                renderWithInnerHTML();
+            } else {
+                renderWithDOM();
+            }
+        }
+
+         // Clear table and products for clean test
+        function testPerformance() {
+            tableBody.innerHTML = '';
+            const originalProducts = [...products];
+            products.length = 0;
+            
+                        // Generate test products
+            const testProducts = Array.from({length: 100}, (_, i) => ({
+                name: `Test Product ${i + 1}`,
+                price: `$${ (i + 1) * 10 }`,
+                category: 'Test'
+            }));
+
+            // Test innerHTML approach
+            console.time("innerHTML");
+            let htmlContent = "";
+            testProducts.forEach(product => {
+                htmlContent += `
+                    <tr>
+                        <td>${product.name}</td>
+                        <td>${product.price}</td>
+                        <td>${product.category}</td>
+                    </tr>`;
+                products.push(product);
+            });
+            tableBody.innerHTML = htmlContent;
+            console.timeEnd("innerHTML");
+
+            // Reset for DOM test
+            tableBody.textContent = '';
+            products.length = 0;
+
+            // Test DOM manipulation approach
+            console.time("DOM");
+            testProducts.forEach(product => {
+                const row = document.createElement('tr');
+                const nameCell = document.createElement('td');
+                nameCell.textContent = product.name;
+                const priceCell = document.createElement('td');
+                priceCell.textContent = product.price;
+                const categoryCell = document.createElement('td');
+                categoryCell.textContent = product.category;
+
+                row.appendChild(nameCell);
+                row.appendChild(priceCell);
+                row.appendChild(categoryCell);
+                tableBody.appendChild(row);
+                products.push(product);
+            });
+            console.timeEnd("DOM");
+
+            // Restore original products and re-render
+            products.length = 0;
+            products.push(...originalProducts);
+            reRender();
+        }
+    
+            function runSecurityTest() {
+            const securityProducts = [
+                { name: '<script>alert("Hacked!")<' + '/script>', price: "$0", category: "Security Test" },
+                { name: '<img src="x" onerror="alert(\'Hacked!\')">', price: "$0", category: "Security Test" }
+            ];
+
+            console.group("Security Experiment");
+            const originalProducts = [...products];
+            products.push(...securityProducts);
+
+            console.log("DOM method:");
+            renderWithDOM();
+            console.log("-> DOM rendering uses textContent, so unsafe markup is escaped and will not execute.");
+
+            console.log("innerHTML method:");
+            renderWithInnerHTML();
+            console.log("-> innerHTML rendering may execute unsafe markup if it is not escaped.");
+
+            console.groupEnd();
+
+            products.length = 0;
+            products.push(...originalProducts);
+            reRender();
+        }
+
+        function renderWithInnerHTML() {
+            let htmlContent = "";
+            products.forEach((product, index) => {
+                htmlContent += `
+                    <tr>
+                        <td>${product.name}</td>
+                        <td>${product.price}</td>
+                        <td>${product.category}</td>
+                        <td><button onclick="deleteProduct(${index})">Delete</button></td>
+                    </tr>`;
+            });
+            tableBody.innerHTML = htmlContent;
+            statusText.innerText = "innerHTML";
+        }
+    
+            function renderWithDOM() {
+            tableBody.textContent = ""; 
+            products.forEach((product, index) => {
+                const row = document.createElement('tr');
+                const nameCell = document.createElement('td');
+                nameCell.textContent = product.name;
+                const priceCell = document.createElement('td');
+                priceCell.textContent = product.price;
+                const categoryCell = document.createElement('td');
+                categoryCell.textContent = product.category;
+                const actionsCell = document.createElement('td');
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.onclick = () => deleteProduct(index);
+                actionsCell.appendChild(deleteBtn);
+
+                row.appendChild(nameCell);
+                row.appendChild(priceCell);
+                row.appendChild(categoryCell);
+                row.appendChild(actionsCell);
+                tableBody.appendChild(row);
+            });
+            statusText.innerText = "Direct DOM Methods";
+        }
+    </script>
+</body>
+</html> 
